@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Will you be my Valentine? 💖</title>
+  <style>
+    /* ---------------------------
+       Theme & Reset
+       --------------------------- */
+    :root{
+      --bg1:#fff6f8;
+      --bg2:#ffeef4;
+      --card:#fff;
+      --accent1:#ff6b99;
+      --accent2:#ffb3c6;
+      --muted:#6b516b;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 10px 30px rgba(12,12,20,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--muted);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      min-height:100vh;
+      overflow:hidden;
+    }
+
+    /* ---------------------------
+       Background hearts (subtle)
+       --------------------------- */
+    .bg-hearts{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .bg-hearts .heart{
+      position:absolute;
+      width:18px;
+      height:18px;
+      transform:rotate(45deg);
+      background:linear-gradient(135deg,#ff9db2,#ff6b99);
+      border-radius:4px 4px 0 0;
+      opacity:.18;
+      filter:blur(.2px);
+      animation: floatUp linear infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(45deg) scale(0.9); opacity:.18; }
+      50%{ opacity:.28; }
+      100% { transform: translateY(-140vh) rotate(200deg) scale(1.05); opacity:0; }
+    }
+
+    /* ---------------------------
+       Card
+       --------------------------- */
+    .card{
+      position:relative;
+      z-index:2;
+      width:100%;
+      max-width:520px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8));
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:28px;
+      text-align:center;
+      backdrop-filter: blur(6px);
+    }
+    h1{
+      margin:0 0 8px 0;
+      font-size:clamp(20px,5vw,30px);
+      color:#3b2138;
+      line-height:1.1;
+    }
+    p.lead{
+      margin:0 0 20px 0;
+      font-size:clamp(14px,3.6vw,16px);
+      color:#6a4866;
+    }
+
+    /* ---------------------------
+       Buttons
+       --------------------------- */
+    .btn-row{
+      position:relative; /* for NO absolute positioning */
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      align-items:center;
+      padding:18px 6px 6px 6px;
+      flex-wrap:wrap;
+    }
+    button{
+      cursor:pointer;
+      border:0;
+      outline:none;
+      font-weight:600;
+      border-radius:999px;
+      padding:14px 22px;
+      font-size:16px;
+      transition: transform .18s ease, box-shadow .18s ease;
+      min-width:120px;
+      touch-action:manipulation;
+      user-select:none;
+    }
+    .btn-yes{
+      background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      color:white;
+      box-shadow: 0 6px 18px rgba(255,106,153,.18);
+      transform-origin:center;
+    }
+    .btn-yes:active{ transform:scale(.98)}
+    .btn-yes.grow{ transform:scale(1.06); transition: transform .22s cubic-bezier(.2,.9,.2,1) }
+
+    .btn-no{
+      background:transparent;
+      color:#8a637e;
+      border:2px solid rgba(138,99,126,.12);
+      padding:12px 18px;
+      min-width:120px;
+      position:absolute;
+      left:calc(50% - 60px);
+      top:calc(50% - 26px);
+      transition: left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), transform .14s ease;
+    }
+    .btn-no:active{ transform:scale(.98) }
+
+    /* Focus / accessibility */
+    button:focus{
+      box-shadow: 0 0 0 4px rgba(255,107,160,0.16);
+    }
+
+    /* ---------------------------
+       Success overlay
+       --------------------------- */
+    .overlay{
+      position:fixed;
+      inset:0;
+      z-index:10;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, rgba(255,245,249,0.92), rgba(255,242,246,0.96));
+      opacity:0;
+      visibility:hidden;
+      transition: opacity .38s ease, visibility .38s;
+    }
+    .overlay.show{ opacity:1; visibility:visible }
+
+    .success {
+      text-align:center;
+      padding:32px;
+      background:rgba(255,255,255,0.95);
+      border-radius:16px;
+      box-shadow: 0 20px 80px rgba(160,50,90,0.09);
+      transform: scale(.95);
+      transition: transform .46s cubic-bezier(.2,.9,.2,1);
+      max-width:560px;
+      margin:24px;
+    }
+    .overlay.show .success{ transform:scale(1) }
+
+    .success h2{
+      margin:0 0 6px 0;
+      font-size:clamp(20px,3.5vw,28px);
+      color:#532339;
+    }
+    .success p{
+      margin:0 0 18px 0;
+      color:#6e495e;
+      font-size:16px;
+    }
+    .big-heart{
+      font-size:42px;
+      display:inline-block;
+      transform-origin:center;
+      animation: pop .6s cubic-bezier(.2,.9,.2,1);
+    }
+    @keyframes pop {
+      0% { transform: scale(.7) }
+      60% { transform: scale(1.12) }
+      100% { transform: scale(1) }
+    }
+
+    /* Confetti canvas */
+    canvas.confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:11;
+    }
+
+    /* small responsive tweaks */
+    @media (max-width:420px){
+      .card{ padding:20px }
+      .btn-row{ gap:10px }
+      .btn-yes, .btn-no{ font-size:15px; padding:12px 16px; min-width:110px }
+    }
+
+    /* Prefers reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .bg-hearts .heart{ animation:none; opacity:.2 }
+      .btn-no{ transition:none }
+      .btn-yes{ transition:none }
+      .overlay{ transition:none }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" aria-hidden="true"></div>
+
+  <main class="card" role="main" aria-labelledby="proposalHeading">
+    <h1 id="proposalHeading">Will you be my Valentine? 💖</h1>
+    <p class="lead">I made something special for you — your answer matters most.</p>
+
+    <div class="btn-row" id="buttonRow" aria-hidden="false">
+      <button id="yesBtn" class="btn-yes" aria-label="Yes, I will be your Valentine">YES 💕</button>
+      <button id="noBtn" class="btn-no" aria-label="No, I don't want to be your Valentine">NO 😌</button>
+    </div>
+  </main>
+
+  <!-- Success overlay -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="successHeading">
+    <div class="success" role="document">
+      <div class="big-heart" aria-hidden="true">💖</div>
+      <h2 id="successHeading">Yayyy!! I knew you’d say YES 😘💘</h2>
+      <p>I'm so happy. Let's make this day special together.</p>
+    </div>
+  </div>
+
+  <!-- Confetti canvas -->
+  <canvas class="confetti" id="confettiCanvas" width="1" height="1" aria-hidden="true"></canvas>
+
+  <script>
+    // Senior-quality, well-commented JS (single-file)
+    (function () {
+      const NO_PHRASES = [
+        "Are you sure? 😏",
+        "Nice try 😜",
+        "Wrong choice 😘",
+        "Try again! 😼",
+        "Think again 😇",
+        "Not today 😉"
+      ];
+
+      const body = document.body;
+      const bg = document.querySelector('.bg-hearts');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const overlay = document.getElementById('overlay');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const btnRow = document.getElementById('buttonRow');
+
+      // Respect reduced motion where possible
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Create subtle background hearts
+      (function createHearts() {
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement('div');
+          h.className = 'heart';
+          const size = 8 + Math.random() * 36;
+          h.style.width = `${size}px`;
+          h.style.height = `${size}px`;
+          h.style.left = `${Math.random() * 100}%`;
+          h.style.bottom = `${-Math.random() * 20}%`;
+          h.style.opacity = 0.08 + Math.random() * 0.25;
+          const dur = 10 + Math.random() * 18;
+          h.style.animationDuration = `${dur}s`;
+          h.style.animationDelay = `${Math.random() * -10}s`;
+          bg.appendChild(h);
+        }
+      })();
+
+      // Layout helper to position NO button randomly inside btnRow
+      function placeNoRandomly() {
+        const rowRect = btnRow.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        let maxLeft = Math.max(6, rowRect.width - btnRect.width - 6);
+        let maxTop = Math.max(6, rowRect.height - btnRect.height - 6);
+
+        // pick random coords inside the row or near it (expanded range so it moves playfully)
+        const left = Math.random() * maxLeft;
+        const top = Math.random() * maxTop;
+
+        // Convert to absolute coordinates relative to row
+        noBtn.style.position = 'absolute';
+        noBtn.style.left = `${left}px`;
+        noBtn.style.top = `${top}px`;
+      }
+
+      // Make YES button playful when NO moves
+      function teaseYes() {
+        // Temporary larger scale & swapping text to a playful phrase
+        yesBtn.classList.add('grow');
+        const old = yesBtn.textContent;
+        const phrase = NO_PHRASES[Math.floor(Math.random() * NO_PHRASES.length)];
+        yesBtn.textContent = phrase.replace(/[?!.]/, ''); // playful shorter
+        setTimeout(() => {
+          yesBtn.classList.remove('grow');
+          yesBtn.textContent = 'YES 💕';
+        }, 1200);
+      }
+
+      // NO button event handlers (hover, click, focus, touch)
+      function noEv(e) {
+        e.preventDefault && e.preventDefault();
+        // Move to random position and tease
+        placeNoRandomly();
+        teaseYes();
+        // If it was focusable, steal focus to YES (keeps keyboard accessible)
+        yesBtn.focus({preventScroll:true});
+      }
+
+      // Also make NO dodge keyboard activation (Enter/Space)
+      noBtn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+          ev.preventDefault();
+          noEv(ev);
+        }
+      });
+
+      // For mouse & touch interactions
+      ['mouseenter', 'touchstart', 'click'].forEach(evt => {
+        noBtn.addEventListener(evt, noEv);
+      });
+
+      // Position NO initially centered nicely
+      // Wait a tick so layout is stable
+      setTimeout(() => {
+        // Place initial NO centered under normal flow, then convert to absolute at that spot.
+        const rowRect = btnRow.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        noBtn.style.position = 'absolute';
+        noBtn.style.left = `${(rowRect.width - btnRect.width) / 2}px`;
+        noBtn.style.top = `${(rowRect.height - btnRect.height) / 2}px`;
+      }, 30);
+
+      // YES click -> success overlay + confetti
+      yesBtn.addEventListener('click', function () {
+        showSuccess();
+      });
+
+      yesBtn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+          ev.preventDefault();
+          showSuccess();
+        }
+      });
+
+      // Success display and confetti
+      function showSuccess() {
+        overlay.classList.add('show');
+
+        // Announce for screen readers
+        overlay.setAttribute('aria-hidden', 'false');
+        overlay.querySelector('.success').setAttribute('tabindex','-1');
+        overlay.querySelector('.success').focus && overlay.querySelector('.success').focus();
+
+        if (!reduceMotion) {
+          startConfetti();
+          playChime();
+        }
+      }
+
+      // WebAudio simple chime
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 600;
+          g.gain.value = 0;
+          osc.connect(g);
+          g.connect(ctx.destination);
+          const now = ctx.currentTime;
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(0, now);
+          g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(820, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.8);
+        } catch (e) {
+          // silent fail for older browsers
+        }
+      }
+
+      // ---------------------------
+      // Confetti system (canvas)
+      // ---------------------------
+      function startConfetti() {
+        const canvas = confettiCanvas;
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = innerWidth;
+        let h = canvas.height = innerHeight;
+        const particles = [];
+        const colors = ['#ff78a1','#ffc1d1','#ffb3c6','#ffd6e0','#ff9bb1','#ff6b99'];
+
+        function rand(min,max){ return min + Math.random()*(max-min); }
+
+        // spawn confetti rectangles and hearts
+        for (let i=0;i<80;i++){
+          particles.push({
+            x: rand(0,w),
+            y: rand(-h,0),
+            w: rand(6,12),
+            h: rand(6,18),
+            vx: rand(-1.4,1.4),
+            vy: rand(1,4),
+            rot: rand(0,360),
+            vr: rand(-6,6),
+            color: colors[Math.floor(Math.random()*colors.length)],
+            ttl: rand(80,160),
+            age:0,
+            shape: Math.random()>0.75 ? 'heart' : 'rect'
+          });
+        }
+
+        let raf;
+        function step(){
+          ctx.clearRect(0,0,w,h);
+          particles.forEach((p)=>{
+            p.age++;
+            p.x += p.vx;
+            p.y += p.vy + 0.4 * (p.age/40); // gentle gravity
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x,p.y);
+            ctx.rotate(p.rot*Math.PI/180);
+            const alpha = 1 - p.age/p.ttl;
+            ctx.globalAlpha = alpha;
+            if(p.shape === 'rect'){
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+            } else {
+              // simple heart shape via path
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              const s = p.w / 12;
+              ctx.moveTo(0, -6*s);
+              ctx.bezierCurveTo(12*s, -26*s, 38*s, -2*s, 0, 24*s);
+              ctx.bezierCurveTo(-38*s, -2*s, -12*s, -26*s, 0, -6*s);
+              ctx.fill();
+            }
+            ctx.restore();
+          });
+          // remove old
+          for (let i = particles.length-1;i>=0;i--){
+            if(particles[i].age > particles[i].ttl) particles.splice(i,1);
+          }
+          if(particles.length>0) raf = requestAnimationFrame(step);
+          else cancelAnimationFrame(raf);
+        }
+        step();
+
+        // Animate for a few seconds then stop -> spawn more gentle hearts
+        setTimeout(()=> {
+          if (!reduceMotion) spawnFloatingHearts();
+        }, 600);
+      }
+
+      // small sweet floating hearts after confetti
+      function spawnFloatingHearts(){
+        for (let i=0;i<10;i++){
+          const el = document.createElement('div');
+          el.className='heart';
+          el.style.width = `${14 + Math.random()*20}px`;
+          el.style.height = el.style.width;
+          el.style.left = `${20 + Math.random()*60}%`;
+          el.style.bottom = '-10px';
+          el.style.opacity = .9;
+          el.style.animationDuration = `${6 + Math.random()*6}s`;
+          el.style.animationDelay = `${Math.random()*0.4}s`;
+          el.style.filter = 'drop-shadow(0 4px 12px rgba(255,100,140,.08))';
+          overlay.appendChild(el);
+
+          // remove when out of view
+          setTimeout(()=> el.remove(), 12000);
+        }
+      }
+
+      // Close overlay on click outside or Escape
+      overlay.addEventListener('click', (e)=>{
+        if(e.target === overlay){
+          overlay.classList.remove('show');
+          overlay.setAttribute('aria-hidden','true');
+        }
+      });
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'Escape' && overlay.classList.contains('show')){
+          overlay.classList.remove('show');
+          overlay.setAttribute('aria-hidden','true');
+        }
+      });
+
+      // initial friendly hint
+      setTimeout(()=> {
+        yesBtn.setAttribute('aria-label', 'Yes, press to say yes');
+      }, 900);
+
+      // Accessibility: ensure focus sequence has YES first
+      yesBtn.tabIndex = 0;
+      noBtn.tabIndex = 0;
+
+    })();
+  </script>
+</body>
+</html>
